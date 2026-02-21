@@ -74,5 +74,19 @@ export function initScheduler() {
     if (overdueCount > 0) {
       console.log(`Marked ${overdueCount} assignments as overdue.`);
     }
+
+    // 4. Daily Morning Summary (at 8:00 AM)
+    const currentHour = new Date().getHours();
+    const currentMinute = new Date().getMinutes();
+    if (currentHour === 8 && currentMinute < 5) {
+      const users = db.prepare('SELECT id, email FROM users').all() as any[];
+      for (const user of users) {
+        const pendingCount = db.prepare("SELECT COUNT(*) as count FROM assignments WHERE user_id = ? AND status != 'Completed'").get(user.id) as any;
+        if (pendingCount.count > 0) {
+          console.log(`[DAILY SUMMARY] Sending morning summary to ${user.email}`);
+          sendEmailReminder(user.email, `Good morning! 🎀 You have ${pendingCount.count} tasks to crush today! ✨`, new Date().toISOString());
+        }
+      }
+    }
   });
 }

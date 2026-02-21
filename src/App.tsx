@@ -457,37 +457,37 @@ const CalendarView = ({ assignments, onDayClick }: { assignments: Assignment[], 
   const days = eachDayOfInterval({ start: monthStart, end: monthEnd });
 
   return (
-    <div className="bg-white/80 backdrop-blur-sm rounded-[2.5rem] shadow-sm border border-rose-100 p-8">
-      <div className="flex items-center justify-between mb-8">
-        <h2 className="text-2xl font-bold text-rose-900 flex items-center gap-2">
-          <CalendarIcon className="text-rose-400" />
+    <div className="bg-white/80 backdrop-blur-sm rounded-[2rem] sm:rounded-[2.5rem] shadow-sm border border-rose-100 p-4 sm:p-8">
+      <div className="flex items-center justify-between mb-6 sm:mb-8">
+        <h2 className="text-xl sm:text-2xl font-bold text-rose-900 flex items-center gap-2">
+          <CalendarIcon className="text-rose-400" size={20} />
           {format(currentDate, 'MMMM yyyy')}
         </h2>
-        <div className="flex gap-3">
+        <div className="flex gap-2 sm:gap-3">
           <button 
             onClick={() => setCurrentDate(addDays(currentDate, -30))}
-            className="p-3 hover:bg-rose-50 rounded-2xl text-rose-400 transition-colors border border-rose-50"
+            className="p-2 sm:p-3 hover:bg-rose-50 rounded-xl sm:rounded-2xl text-rose-400 transition-colors border border-rose-50"
           >
-            <ChevronRight className="rotate-180" size={20} />
+            <ChevronRight className="rotate-180" size={18} />
           </button>
           <button 
             onClick={() => setCurrentDate(addDays(currentDate, 30))}
-            className="p-3 hover:bg-rose-50 rounded-2xl text-rose-400 transition-colors border border-rose-50"
+            className="p-2 sm:p-3 hover:bg-rose-50 rounded-xl sm:rounded-2xl text-rose-400 transition-colors border border-rose-50"
           >
-            <ChevronRight size={20} />
+            <ChevronRight size={18} />
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-7 gap-3 mb-4">
-        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-          <div key={day} className="text-center text-[10px] font-bold text-rose-300 uppercase tracking-[0.2em] py-2">
+      <div className="grid grid-cols-7 gap-1 sm:gap-3 mb-2 sm:mb-4">
+        {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, i) => (
+          <div key={i} className="text-center text-[8px] sm:text-[10px] font-bold text-rose-300 uppercase tracking-widest py-1">
             {day}
           </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-7 gap-3">
+      <div className="grid grid-cols-7 gap-1 sm:gap-3">
         {/* Padding for start of month */}
         {Array.from({ length: monthStart.getDay() }).map((_, i) => (
           <div key={`pad-${i}`} className="aspect-square" />
@@ -502,32 +502,32 @@ const CalendarView = ({ assignments, onDayClick }: { assignments: Assignment[], 
               key={day.toString()} 
               onClick={() => onDayClick(format(day, "yyyy-MM-dd'T'12:00"))}
               className={cn(
-                "aspect-square rounded-[1.25rem] border p-1 flex flex-col items-center justify-center relative transition-all group cursor-pointer overflow-hidden",
+                "aspect-square rounded-xl sm:rounded-[1.25rem] border p-0.5 sm:p-1 flex flex-col items-center justify-center relative transition-all group cursor-pointer overflow-hidden",
                 isTodayDate ? "border-rose-400 bg-rose-50/50 shadow-sm" : "border-rose-50 hover:border-rose-300 hover:bg-white"
               )}
             >
               <div className="absolute inset-0 bg-rose-400 opacity-0 group-hover:opacity-5 transition-opacity" />
               <span className={cn(
-                "text-sm font-bold z-10",
+                "text-xs sm:text-sm font-bold z-10",
                 isTodayDate ? "text-rose-600" : "text-rose-400"
               )}>
                 {format(day, 'd')}
               </span>
-              <div className="flex gap-1 mt-1.5 z-10">
-                {dayAssignments.map(a => (
+              <div className="flex gap-0.5 sm:gap-1 mt-0.5 sm:mt-1.5 z-10 flex-wrap justify-center">
+                {dayAssignments.slice(0, 3).map(a => (
                   <div 
                     key={a.id} 
                     className={cn(
-                      "w-1.5 h-1.5 rounded-full",
+                      "w-1 sm:w-1.5 h-1 sm:h-1.5 rounded-full",
                       a.status === 'Completed' ? "bg-emerald-400" : 
                       a.status === 'Overdue' ? "bg-red-400" : 
                       a.priority === 'High' ? "bg-rose-500" : "bg-rose-300"
                     )} 
                   />
                 ))}
-              </div>
-              <div className="absolute bottom-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                <Plus size={12} className="text-rose-400" />
+                {dayAssignments.length > 3 && (
+                  <div className="w-1 sm:w-1.5 h-1 sm:h-1.5 rounded-full bg-rose-200" />
+                )}
               </div>
             </button>
           );
@@ -923,6 +923,16 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Floating Action Button for Mobile */}
+      <div className="fixed bottom-6 right-6 z-40 sm:hidden">
+        <button 
+          onClick={() => handleOpenModal()}
+          className="bg-rose-400 text-white p-4 rounded-full shadow-2xl shadow-rose-300 active:scale-90 transition-transform flex items-center justify-center"
+        >
+          <Plus size={32} />
+        </button>
+      </div>
 
       {/* Streak Counter (Bonus) */}
       <div className="fixed bottom-8 right-8 z-40">
