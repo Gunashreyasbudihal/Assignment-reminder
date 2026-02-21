@@ -182,13 +182,11 @@ async function startServer() {
   });
 
   app.post("/api/assignments/:id/complete", authenticateToken, (req: any, res) => {
-    db.prepare("UPDATE assignments SET status = 'Completed' WHERE id = ? AND user_id = ?").run(req.params.id, req.user.id);
+    db.prepare("UPDATE assignments SET status = 'Completed', updated_at = CURRENT_TIMESTAMP WHERE id = ? AND user_id = ?").run(req.params.id, req.user.id);
     res.json({ success: true });
   });
 
   app.get("/api/dashboard/stats", authenticateToken, (req: any, res) => {
-    // Use local date comparison if possible, but for now we'll stick to SQLite date functions
-    // and ensure consistency with how we define 'Due Today'
     const stats = db.prepare(`
       SELECT 
         COUNT(*) as total,
@@ -198,8 +196,40 @@ async function startServer() {
         SUM(CASE WHEN date(deadline, 'localtime') >= date('now', 'localtime') AND date(deadline, 'localtime') <= date('now', 'localtime', '+7 days') AND status != 'Completed' THEN 1 ELSE 0 END) as dueThisWeek
       FROM assignments
       WHERE user_id = ?
-    `).get(req.user.id);
-    res.json(stats);
+    `).get(req.user.id) as any;
+
+    // Calculate Streak
+    const completionDates = db.prepare(`
+      SELECT DISTINCT date(updated_at, 'localtime') as completion_date
+      FROM assignments
+      WHERE user_id = ? AND status = 'Completed'
+      ORDER BY completion_date DESC
+    `).all(req.user.id) as { completion_date: string }[];
+
+    let streak = 0;
+    if (completionDates.length > 0) {
+      const today = db.prepare("SELECT date('now', 'localtime') as d").get() as { d: string };
+      const yesterday = db.prepare("SELECT date('now', 'localtime', '-1 day') as d").get() as { d: string };
+      
+      let lastDate = completionDates[0].completion_date;
+      
+      if (lastDate === today.d || lastDate === yesterday.d) {
+        streak = 1;
+        let checkDate = new Date(lastDate);
+        
+        for (let i = 1; i < completionDates.length; i++) {
+          checkDate.setDate(checkDate.getDate() - 1);
+          const expected = checkDate.toISOString().split('T')[0];
+          if (completionDates[i].completion_date === expected) {
+            streak++;
+          } else {
+            break;
+          }
+        }
+      }
+    }
+
+    res.json({ ...stats, streak });
   });
 
   // Vite middleware for development

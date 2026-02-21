@@ -56,6 +56,7 @@ interface Stats {
   overdue: number;
   dueToday: number;
   dueThisWeek: number;
+  streak: number;
 }
 
 interface UndoAction {
@@ -944,11 +945,8 @@ export default function App() {
             <Trophy size={24} />
           </div>
           <div>
-            <p className="text-[10px] font-bold text-rose-300 uppercase tracking-[0.2em]">Study Streak</p>
-            <p className="text-xl font-bold text-rose-900 flex items-center gap-1">
-              5 Days
-              <Sparkles size={16} className="text-rose-400" />
-            </p>
+            <p className="text-[10px] font-bold text-rose-400 uppercase tracking-widest">Current Streak</p>
+            <p className="text-xl font-bold text-rose-900">{stats?.streak || 0} Days ✨</p>
           </div>
         </motion.div>
       </div>
