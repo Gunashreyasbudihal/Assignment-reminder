@@ -1,0 +1,50 @@
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Quicksand", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-rose-50 text-rose-900 font-sans;
+  }
+}
+
+.overdue-glow {
+  box-shadow: 0 0 20px rgba(244, 63, 94, 0.3);
+}
+
+.due-soon-glow {
+  box-shadow: 0 0 20px rgba(251, 146, 60, 0.3);
+}
+
+.aesthetic-card {
+  @apply bg-white/80 backdrop-blur-md border-rose-100 shadow-sm hover:shadow-md transition-all duration-300;
+}
+
+.cute-button {
+  @apply bg-rose-400 hover:bg-rose-500 text-white font-bold px-6 py-3 rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-rose-200 transition-all active:scale-95;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  @apply bg-rose-50/50 rounded-full;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  @apply bg-rose-200 rounded-full hover:bg-rose-300 transition-colors;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

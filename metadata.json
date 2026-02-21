@@ -1,0 +1,5 @@
+{
+  "name": "Smart Assignment Reminder",
+  "description": "A production-grade assignment tracking system with intelligent reminders, deadline management, and completion analytics.",
+  "requestFramePermissions": []
+}
